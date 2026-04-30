@@ -1,0 +1,93 @@
+{
+  "theme": "light",
+  "archetype": "3 (Pastel & Soft) + Neo-Brutalist Contrast",
+  "emotional_tone": "Approachable, lightweight, community-loved, fast, tactile, and trustworthy.",
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Work Sans",
+    "font_pairings_rationale": "Outfit brings a modern, bold, yet approachable personality for the storefront, while Work Sans offers pristine legibility for dense dashboard data and product descriptions.",
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight font-black",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl font-bold",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm font-medium",
+      "label": "text-xs uppercase tracking-[0.2em] font-bold"
+    }
+  },
+  "colors": {
+    "background": "#FFFDF7",
+    "foreground": "#09090B",
+    "primary": "#10B981",
+    "primary_foreground": "#FFFFFF",
+    "secondary": "#FEF08A",
+    "secondary_foreground": "#09090B",
+    "accent_1": "#FECDD3",
+    "accent_2": "#E9D5FF",
+    "border": "#18181B",
+    "card": "#FFFFFF",
+    "whatsapp": "#25D366",
+    "rationale": "Warm butter off-white base with pitch-black borders. Soft pastel accents (yellow, pink, lavender) for product tags and categories. The classic WhatsApp green is preserved but styled with hard borders to fit the neo-brutalist theme."
+  },
+  "layout_and_spacing": {
+    "philosophy": "Neo-brutalist bento grid. High contrast, distinct blocks, and structural grayscale. Avoid overlapping blur effects—use hard lines.",
+    "container_padding": "p-6 sm:p-8 lg:p-12",
+    "grid_system": {
+      "storefront": "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 (Bento style for featured products)",
+      "dashboard": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 (Dense control room style)"
+    }
+  },
+  "components": {
+    "buttons": "rounded-md border-2 border-zinc-900 shadow-[4px_4px_0px_0px_rgba(24,24,27,1)] transition-transform hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[6px_6px_0px_0px_rgba(24,24,27,1)] active:translate-y-1 active:translate-x-1 active:shadow-[0px_0px_0px_0px_rgba(24,24,27,1)] font-bold",
+    "cards": "rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_0px_rgba(24,24,27,1)] bg-white overflow-hidden",
+    "inputs": "rounded-md border-2 border-zinc-900 bg-white px-4 py-2 focus:ring-0 focus:outline-none focus:border-primary",
+    "badges": "rounded-full border-2 border-zinc-900 px-3 py-1 text-xs font-bold uppercase",
+    "chat_widget": "fixed bottom-6 right-6 rounded-full border-2 border-zinc-900 shadow-[4px_4px_0px_0px_rgba(24,24,27,1)] bg-whatsapp text-white p-4 hover:scale-105 transition-transform cursor-pointer z-50"
+  },
+  "motion": {
+    "hover": "Snappy, physical translations (translate-x/y) with expanding hard shadows.",
+    "page_transitions": "Instant load, minimal fade. Focus is on performance and feeling 'leve'."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "Bold, 2px stroke, no fill (unless active)."
+  },
+  "media": {
+    "style": "Real photography mixed with raw UI. Images should have a 2px black border around them when used as elements to fit the aesthetic.",
+    "urls": {
+      "storefront_hero": {
+        "url": "https://images.unsplash.com/photo-1766072993580-76fce45ce1eb",
+        "description": "Modern local shop interior - used for storefront hero background"
+      },
+      "storefront_exterior": {
+        "url": "https://images.unsplash.com/photo-1775990392496-d3a7ae228c7c",
+        "description": "Modern building with large glass windows and outdoor seating"
+      },
+      "product_1": {
+        "url": "https://images.unsplash.com/photo-1768850418251-17480117ac9b",
+        "description": "Glass bottle of dairy milk - artisanal product example"
+      },
+      "product_2": {
+        "url": "https://images.unsplash.com/photo-1760445529715-24d3245ce80d",
+        "description": "Bottle of olive oil with tomatoes"
+      },
+      "product_3": {
+        "url": "https://images.pexels.com/photos/36988834/pexels-photo-36988834.jpeg",
+        "description": "Rows of fresh artisanal goat cheese logs"
+      }
+    }
+  },
+  "accessibility_and_testing": {
+    "contrast": "Extremely high. Pitch black text on pastel/white backgrounds ensures WCAG AAA.",
+    "testing": "All interactive elements MUST include data-testid attribute (e.g., data-testid='buy-now-button', data-testid='whatsapp-chat-widget')"
+  },
+  "instructions_to_main_agent": [
+    "Use Shadcn UI but aggressively override the default Vercel aesthetic. Remove subtle blurs and rings. Apply the hard border (border-2 border-zinc-900) and hard shadow (shadow-[4px_4px_0px_0px_rgba(24,24,27,1)]) to Cards, Buttons, and Dialogs.",
+    "The storefront must be mobile-first and load instantly. Use large, tappable touch targets for the 1-click WhatsApp checkout.",
+    "Implement the floating AI Chat widget using a distinct bright green button with hard borders in the bottom right.",
+    "The Admin dashboard should follow the same aesthetic but in a denser, 'Control Room' grid (grid-cols-1 md:grid-cols-3 lg:grid-cols-4).",
+    "DO NOT use placeholder image URLs. Use the exact provided media URLs from the media.urls object.",
+    "When customizing Tailwind configuration, ensure '--radius' is set strictly for the inner shapes while borders remain sharp.",
+    "Avoid generic purple gradients. Stick strictly to the defined warm off-white, pitch black, and pastel accents."
+  ]
+}
