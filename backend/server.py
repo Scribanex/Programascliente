@@ -333,18 +333,40 @@ async def generate_image(req: ImageGenRequest, user=Depends(get_current_user)):
 # ============ ORDERS ============
 @api_router.post("/storefront/orders")
 async def create_order(o: OrderCreate):
-    total = sum(i.price * i.quantity for i in o.items)
+    if not o.items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+    if o.payment_method not in {"pix", "card", "cash"}:
+        raise HTTPException(status_code=400, detail="Invalid payment method")
+
+    # Server-side validation: fetch real products and recompute prices from DB
+    validated_items: List[CartItem] = []
+    for item in o.items:
+        if item.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Invalid quantity for {item.name}")
+        product = await db.products.find_one({"id": item.product_id, "active": True}, {"_id": 0})
+        if not product:
+            raise HTTPException(status_code=400, detail=f"Produto indisponível: {item.name}")
+        if (product.get("stock", 0)) < item.quantity:
+            raise HTTPException(status_code=400, detail=f"Estoque insuficiente: {product['name']}")
+        validated_items.append(CartItem(
+            product_id=product["id"],
+            name=product["name"],
+            price=float(product["price"]),
+            quantity=item.quantity,
+        ))
+
+    total = sum(i.price * i.quantity for i in validated_items)
     order = Order(
         customer_name=o.customer_name,
         customer_phone=o.customer_phone,
         customer_address=o.customer_address,
-        items=o.items,
+        items=validated_items,
         total=total,
         payment_method=o.payment_method,
         notes=o.notes,
     )
     doc = order.model_dump()
-    doc["items"] = [i.model_dump() for i in o.items]
+    doc["items"] = [i.model_dump() for i in validated_items]
     await db.orders.insert_one(doc)
 
     # Upsert customer
@@ -366,9 +388,12 @@ async def create_order(o: OrderCreate):
         upsert=True,
     )
 
-    # Decrement stock
-    for item in o.items:
-        await db.products.update_one({"id": item.product_id}, {"$inc": {"stock": -item.quantity}})
+    # Decrement stock atomically (only if enough stock remains)
+    for item in validated_items:
+        await db.products.update_one(
+            {"id": item.product_id, "stock": {"$gte": item.quantity}},
+            {"$inc": {"stock": -item.quantity}},
+        )
 
     return {"id": order.id, "total": total}
 
@@ -516,12 +541,8 @@ REGRAS:
         system_message=system_message,
     ).with_model("anthropic", "claude-sonnet-4-5-20250929")
 
-    # Load past messages from DB so it's persistent across requests
-    history = await db.chat_history.find({"session_id": req.session_id}, {"_id": 0}).sort("ts", 1).to_list(50)
-    # Replay (the SDK only stores per-instance, so we replay)
-    for h in history:
-        if h["role"] == "user":
-            await chat.send_message(UserMessage(text=h["text"]))  # rebuilds memory; cheap
+    # SDK keeps memory per-instance only; we keep the system prompt rich (catalog + payments)
+    # which is enough context for a sales assistant. History persists in DB for UI replay only.
 
     try:
         resp = await chat.send_message(UserMessage(text=req.message))
